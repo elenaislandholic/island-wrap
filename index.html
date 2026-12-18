@@ -60,7 +60,7 @@ h1{margin:0;font-size:clamp(34px,10.5vw,46px);line-height:1.02;font-weight:800;l
 .btns{display:flex;flex-direction:column;gap:10px}
 .btns.two{flex-direction:row}
 .link{background:none;border:0;color:inherit;font:600 15px Manrope,sans-serif;text-decoration:underline;padding:10px;cursor:pointer;position:relative;z-index:3}
-.photo{width:100%;aspect-ratio:5/4;border-radius:24px;object-fit:cover;object-position:50% 40%;filter:grayscale(1);background:#474A44}
+.photo{width:100%;flex:1 1 0;min-height:0;margin-top:10px;max-height:min(56vh,calc(100vw - 56px));border-radius:24px;object-fit:cover;object-position:50% 42%;filter:grayscale(1);background:#474A44}
 .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .grid div{background:var(--light);color:var(--graph);border-radius:18px;padding:14px 16px;display:flex;flex-direction:column;gap:2px}
 .grid b{font-size:24px;line-height:1.05;font-weight:800}.grid b.s{font-size:18px}
@@ -81,6 +81,7 @@ h1{margin:0;font-size:clamp(34px,10.5vw,46px);line-height:1.02;font-weight:800;l
 .snowbox~*{position:relative;z-index:1}
 .snow{position:absolute;top:-40px;color:var(--mint);animation:fall linear infinite}
 @keyframes fall{from{transform:translateY(-40px) rotate(0)}to{transform:translateY(110vh) rotate(180deg)}}
+@media (max-height:700px){.cardart{display:none!important}}
 @media (prefers-reduced-motion:reduce){.snow{animation:none;top:auto}.pop,.pop2,.pop3,.spin{animation:none}}
 </style>
 </head>
@@ -395,9 +396,19 @@ if (isStaff) {
   });
   add(C.mint, C.graph, `${personaHero(D.p)}
   <p class="kick pop">${esc(D.pk||"Ваш персонаж года")}</p><h1 class="pop2">${esc(D.p)}</h1><p class="txt pop3">${esc(D.pt)}</p>`, {auto:7});
+  if (D.share) {
+    const g = (D.cells||[]).map(([a,b])=>`<div><b class="${String(a).length>9?"s":""}">${esc(a)}</b><span>${esc(b)}</span></div>`).join("");
+    const art = personaArt(D.p);
+    add(C.teal, C.light, `${art ? `<div class="cardart" style="flex:1 1 auto;min-height:0;margin-top:12px;display:flex;align-items:center;justify-content:center"><svg class="spin" viewBox="0 0 240 240" style="height:100%;max-height:30vh;aspect-ratio:1;background:${C.mint};border-radius:50%;padding:4%" aria-hidden="true">${art}</svg></div>` : flower(C.terra,"width:44%;aspect-ratio:1;right:-12%;top:7%;transform:rotate(12deg)")}
+    <p class="kick pop">${esc(D.nm)}, ваш 2026 на Острове</p><h1 class="pop2" style="font-size:clamp(30px,9.5vw,46px)">${esc(D.p)}</h1>
+    ${g ? `<div class="grid pop3">${g}</div>` : ""}
+    <div style="display:flex;justify-content:flex-end;font-size:13px;font-weight:600;opacity:.85"><span>island-dance.ru</span></div>
+    <div class="btns"><button class="btn fill" data-act="card">Выложить в сторис</button><button class="btn" data-act="share">Поделиться</button></div>
+    <button class="link" style="padding:4px" data-act="card">Сохранить картинку</button>`, {auto:0});
+  }
   add(C.teal, C.light, `${snow()}
   <p class="kick pop">С Новым годом!</p><h1 class="pop2">Спасибо<br>за 2026</h1>
-  <p class="mid pop2" style="font-size:clamp(30px,9vw,42px)">И в 2027-м<br>без вас никак!</p>`, {auto:0});
+  <p class="mid pop2" style="font-size:clamp(30px,9vw,42px)">И в 2027-м<br>без тебя никак!</p>`, {auto:0});
 } else
 if (isGuest) {
   add(C.teal, C.light, `${flower(C.terra,"width:88%;aspect-ratio:1;right:-26%;top:7%;transform:rotate(-14deg)")}
@@ -626,6 +637,11 @@ function act(a){
   if (a==="card") {
     if (tg && tg.sendData && tg.initData !== undefined) { try { tg.sendData(JSON.stringify({a:"card"})); return; } catch(e){} }
     alert("Картинку пришлёт бот: откройте итоги кнопкой в чате с ботом.");
+  } else if (a==="share") {
+    const url = BOT ? `https://t.me/${BOT}?start=friend` : "https://www.island-dance.ru/";
+    const text = `Мой 2026 на Острове Island — «${D.p}»! 🌺 Посмотри свои итоги года:`;
+    const share = `https://t.me/share/url?url=${encodeURIComponent(url)}&text=${encodeURIComponent(text)}`;
+    if (tg && tg.openTelegramLink) tg.openTelegramLink(share); else window.open(share, "_blank");
   } else if (a==="friend") {
     const url = BOT ? `https://t.me/${BOT}?start=friend` : "https://www.island-dance.ru/";
     const text = "Посмотри свои итоги 2026 на Острове Island!";
